@@ -7,7 +7,7 @@ import { go, useRoute } from './lib/router';
 import { Fridge } from './screens/Fridge';
 import { Legal } from './screens/Legal';
 import { RecipeDetail } from './screens/RecipeDetail';
-import { Recipes, type Filter } from './screens/Recipes';
+import { DEFAULT_VIEW, Recipes } from './screens/Recipes';
 import { Shopping } from './screens/Shopping';
 import { Week } from './screens/Week';
 import { useStore } from './store/store';
@@ -15,18 +15,18 @@ import { useStore } from './store/store';
 export const App = () => {
   const route = useRoute();
   const { consent } = useStore();
-  const [filter, setFilter] = useState<Filter>('alle');
+  const [view, setView] = useState(DEFAULT_VIEW);
   const [consentOpen, setConsentOpen] = useState(false);
 
   const screen = () => {
     switch (route.screen) {
-      case 'koleskab': return <Fridge onFind={() => { setFilter('alle'); go('opskrifter'); }} />;
+      case 'koleskab': return <Fridge onFind={() => { setView(DEFAULT_VIEW); go('opskrifter'); }} />;
       case 'opskrift': {
         const r = recipeById(route.id);
         if (r) return <RecipeDetail key={r.id} recipe={r} />;
-        return <Recipes filter={filter} onFilter={setFilter} />;
+        return <Recipes view={view} onView={setView} />;
       }
-      case 'opskrifter': return <Recipes filter={filter} onFilter={setFilter} />;
+      case 'opskrifter': return <Recipes view={view} onView={setView} />;
       case 'ugeplan': return <Week />;
       case 'indkob': return <Shopping />;
       case 'juridisk': return <Legal page={route.page} onConsent={() => setConsentOpen(true)} />;

@@ -93,6 +93,12 @@ ul, ol { padding: 0; list-style: none; }
 .field { flex: 1; min-width: 0; height: 52px; padding: 0 16px; border: 1.5px solid var(--control); border-radius: 14px; background: var(--card); font-size: 1rem; }
 .field::placeholder { color: var(--muted); opacity: 1; }
 .field:focus { outline: 3px solid var(--sage); outline-offset: 0; border-color: transparent; }
+[tabindex='-1']:focus { outline: none; }
+.search { position: relative; margin-bottom: 14px; }
+.search > .icon { position: absolute; left: 15px; top: 15px; color: var(--muted); pointer-events: none; }
+.search .field { width: 100%; padding: 0 50px 0 46px; }
+.search .field::-webkit-search-cancel-button { display: none; }
+.search .icon-btn { position: absolute; right: 4px; top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--card); font-weight: 600; font-size: .9375rem; }
 .chip .icon { width: 18px; height: 18px; color: var(--sage-text); }

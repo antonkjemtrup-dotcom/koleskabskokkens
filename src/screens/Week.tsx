@@ -2,22 +2,28 @@ import { useState } from 'react';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import { Icon } from '../components/Icon';
 import { PlateArt } from '../components/PlateArt';
+import { SearchField } from '../components/SearchField';
 import { Sheet } from '../components/Sheet';
 import { RECIPES, recipeById } from '../data/recipes';
 import type { ISODate } from '../data/types';
 import { dayName, shortDate, weekFrom } from '../lib/dates';
 import { matchOf, ownedIds, sortRecipes } from '../lib/match';
 import { go } from '../lib/router';
+import { searchRecipes } from '../lib/search';
 import { useToday } from '../lib/useToday';
 import { clearWeek, planRecipe, shopForWeek, togglePlanDone, unplan, useStore } from '../store/store';
 
 const PickSheet = ({ day, onClose }: { day: ISODate; onClose: () => void }) => {
   const owned = ownedIds(useStore().fridge);
+  const [query, setQuery] = useState('');
+  const list = sortRecipes(searchRecipes(RECIPES, query), owned);
   return (
     <Sheet title="Vælg opskrift" onClose={onClose}>
       <p className="muted">Sorteret efter hvad du har.</p>
+      <SearchField value={query} onChange={setQuery} />
+      {!list.length && <p className="empty">Ingen opskrifter passer til “{query.trim()}”.</p>}
       <ul className="plain">
-        {sortRecipes(RECIPES, owned).map((r) => {
+        {list.map((r) => {
           const m = matchOf(r, owned);
           return (
             <li key={r.id}>
