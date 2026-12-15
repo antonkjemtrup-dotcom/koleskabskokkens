@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KøleskabsKokkens</title>
+<meta name="claude:search" content="En mobil madplan-app på dansk: skriv hvad du har i køleskabet, og få opskrifter sorteret efter hvor mange ingredienser du allerede har. Har ugeplan, favoritter, portionsjustering og en automatisk kategoriseret indkøbsliste. Nordisk minimalistisk stil i salviegrøn og terracotta, ligner en madspilds- og aftensmadsplanlægger.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F9F9F7,#14161b);--card:light-dark(#FFFFFF,#1f2229);--ink:light-dark(#2B2D42,#ECEDEF);--mut:light-dark(#5F6270,#A4A7B3);--sage:light-dark(#4A7C59,#82B592);--sageS:light-dark(#E6F0E9,#22342a);--ter:light-dark(#B5503A,#F0A08C);--terB:light-dark(#E07A5F,#E07A5F);--terS:light-dark(#FDEEE8,#3a2620);--line:light-dark(#ECECE8,#2c3038);--sh:0 4px 18px light-dark(rgba(43,45,66,.07),rgba(0,0,0,.35));--pg:light-dark(#2F5A3C,#BFE3C9);--pgb:light-dark(#DEF0E2,#1f3326);--pt:light-dark(#8B3A28,#F6C2B2);--ptb:light-dark(#FDEEE8,#3a2620)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:light-dark(#EFEFEB,#0c0d10);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sage);outline-offset:2px;border-radius:10px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);padding:20px 18px 110px;position:relative}
+h1{font-size:32px;line-height:1.05;margin:6px 0 4px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:19px;margin:26px 0 10px;font-weight:700}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px}
+.row{display:flex;align-items:center;gap:10px}
+.in{flex:1;height:50px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.in:focus{border-color:var(--sage);outline:none}
+.btn{height:50px;padding:0 18px;border-radius:14px;background:var(--sage);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:root[data-theme=dark] .btn,.btn{color:light-dark(#fff,#0f1a13)}
+.btn.ghost{background:var(--sageS);color:var(--sage)}
+.btn.ter{background:var(--terB);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.wide{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--sage);border-color:var(--sage);color:light-dark(#fff,#0f1a13)}
+.tag{min-height:40px;padding:0 6px 0 14px;border-radius:999px;background:var(--sageS);color:var(--pg);font-weight:700;display:inline-flex;align-items:center;gap:2px}
+.tag.x{background:var(--line);color:var(--ink)}
+.tag button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center}
+.tag button svg{width:16px;height:16px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.pill.g{background:var(--pgb);color:var(--pg)}.pill.t{background:var(--ptb);color:var(--pt)}
+.mut{color:var(--mut);font-size:14px}
+.mt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:var(--mut);font-size:14px}.mt svg{width:15px;height:15px}
+.meta{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+<div id="app"></div>
+
+<style>
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,460px);background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(8px + env(safe-area-inset-bottom));z-index:20}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;font-size:12px;font-weight:700;color:var(--mut);border-radius:12px;min-height:56px}
+nav.tabs button.on{color:var(--sage)}
+nav.tabs button.on svg{stroke-width:2.5}
+</style>
+<nav class="tabs" id="nav"></nav>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(15,17,24,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:min(100%,460px);border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto}
+.sheet h3{margin:0 0 6px;font-size:21px}
+.sw{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line)}
+.sw label{flex:1}
+.tg{appearance:none;width:52px;height:32px;border-radius:999px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:.2s;margin:0}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:.2s}
+.tg:checked{background:var(--sage)}.tg:checked::after{left:24px}
+</style>
+<div id="ovl"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- ikoner ---------- */
+const P={
+fridge:'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 10h14M9 5v2M9 13v3"/>',
+book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
+heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+back:'<path d="m15 18-6-6 6-6"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',minus:'<path d="M5 12h14"/>',
+chev:'<path d="m9 18 6-6-6-6"/>'};
+const ic=(n,f)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${f?` style="fill:${f}"`:''}>${P[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- data ---------- */
+// id: [navn, kategori, enhed, aliaser]
+const I={
+aeg:['Æg','Mejeri','stk',['æg','aeg','egg','æggene']],
+pasta:['Pasta','Kolonial','g',['pasta','spaghetti','penne','fusilli']],
+kylling:['Kylling','Kød/Fisk','g',['kylling','kyllingebryst','kyllingefilet']],
+tomat:['Hakkede tomater','Kolonial','dåse',['hakkede tomater','dåsetomater','tomater på dåse','flåede tomater']],
+log:['Løg','Grønt','stk',['løg','gule løg','rødløg','log']],
+ris:['Ris','Kolonial','g',['ris','jasminris','basmatiris']],
+hvid:['Hvidløg','Grønt','fed',['hvidløg','hvidløgsfed','hvidlog']],
+maelk:['Mælk','Mejeri','dl',['mælk','minimælk','letmælk','sødmælk','maelk']],
+parm:['Parmesan','Mejeri','g',['parmesan','parmigiano']],
+basil:['Basilikum','Grønt','bundt',['basilikum','basilikum']],
+wok:['Wokgrønt','Grønt','g',['wokgrønt','wokgrøntsager','frosne grøntsager']],
+soja:['Sojasauce','Kolonial','spsk',['soja','sojasauce','soya']],
+peber:['Peberfrugt','Grønt','stk',['peberfrugt','peberfrugter','paprika']],
+brod:['Brød','Kolonial','skiver',['brød','franskbrød','surdejsbrød']],
+tort:['Tortillas','Kolonial','stk',['tortilla','tortillas','wraps']],
+ost:['Revet ost','Mejeri','g',['ost','revet ost','mozzarella','cheddar']],
+linse:['Røde linser','Kolonial','g',['linser','røde linser']],
+kokos:['Kokosmælk','Kolonial','dåse',['kokosmælk','kokosmaelk']],
+karry:['Karry','Kolonial','tsk',['karry','karrypulver','curry']],
+karse:['Karse','Grønt','bakke',['karse']],
+cherry:['Cherrytomater','Grønt','g',['cherrytomater','tomater','tomat']],
+rug:['Rugbrød','Kolonial','skiver',['rugbrød']],
+okse:['Hakket oksekød','Kød/Fisk','g',['hakket oksekød','oksekød','hakkekød','fars']],
+bolle:['Burgerboller','Kolonial','stk',['burgerboller','boller']],
+salat:['Salat','Grønt','stk',['salat','icebergsalat','hjertesalat']],
+rris:['Risottoris','Kolonial','g',['risottoris','arborio']],
+champ:['Champignon','Grønt','g',['champignon','svampe','champignoner']],
+aert:['Ærter','Grønt','g',['ærter','aerter','frosne ærter']],
+boul:['Grøntsagsbouillon','Kolonial','terning',['bouillon','grøntsagsbouillon','bouillonterning']]};
+const QUICK=['aeg','pasta','kylling','tomat','log','ris','hvid','maelk'];
+const CATS=['Grønt','Mejeri','Kolonial','Kød/Fisk','Andet'];
+
+const R=[
+{id:'onepot',t:'One-pot pasta med tomat',min:20,veg:1,bud:1,col:['#FBE3D9','#D9553B','#F2C14E','#6BA368'],ing:[['pasta',200],['tomat',1],['log',1],['hvid',2],['parm',30],['basil',.5]],
+st:['Hak løg og hvidløg fint.','Kom pasta, tomater, løg, hvidløg og 5 dl vand i en gryde. Smag til med salt.','Kog under låg i ca. 12 min. Rør undervejs, til pastaen er mør og saucen tyk.','Vend parmesan i, og top med basilikum.']},
+{id:'wok',t:'Hurtig wok med kylling',min:15,veg:0,bud:0,col:['#FFF1CC','#E9A93A','#5E9E5B','#C9523F'],ing:[['kylling',300],['wok',300],['ris',150],['soja',3],['hvid',2]],
+st:['Sæt risene over efter anvisningen på posen.','Skær kyllingen i strimler og steg den gylden på en varm pande.','Tilsæt hvidløg og wokgrønt, og steg 3–4 min.','Vend sojasauce i, og server med risene.']},
+{id:'shak',t:'Shakshuka',min:25,veg:1,bud:1,col:['#FDE0D6','#C9402B','#FFE08A','#4F8A5B'],ing:[['aeg',4],['tomat',1],['log',1],['peber',1],['hvid',2],['brod',4]],
+st:['Svits løg, peberfrugt og hvidløg i olie i 5 min.','Tilsæt tomater, og lad det simre 8 min. Smag til.','Lav fordybninger, slå æggene i, og læg låg på i 6–8 min.','Server med brød.']},
+{id:'tpizza',t:'Tortilla-pizza',min:10,veg:1,bud:1,col:['#FFF0D6','#F0B640','#D9553B','#6BA368'],ing:[['tort',4],['tomat',.5],['ost',100],['peber',1]],
+st:['Tænd ovnen på 220 °C.','Smør tomat på tortillas, og drys peberfrugt og ost over.','Bag 6–8 min, til osten er gylden.']},
+{id:'dahl',t:'Cremet dahl',min:30,veg:1,bud:1,col:['#FFF3C4','#E6A928','#F7D774','#5E9E5B'],ing:[['linse',150],['kokos',1],['log',1],['hvid',2],['karry',2],['ris',150]],
+st:['Svits løg og hvidløg med karry i 3 min.','Tilsæt linser, kokosmælk og 3 dl vand.','Lad det simre 20 min under omrøring, til linserne er møre.','Smag til med salt, og server med ris.']},
+{id:'aeggekage',t:'Dansk æggekage med karse',min:15,veg:1,bud:1,col:['#FFF6D1','#F4CF4A','#E35D46','#7CB86F'],ing:[['aeg',4],['maelk',1],['karse',1],['cherry',150],['rug',4]],
+st:['Pisk æg og mælk sammen med salt og peber.','Hæld massen på en pande ved lav varme, og træk den sammen, når den stivner.','Top med halverede cherrytomater og karse. Server med rugbrød.']},
+{id:'burger',t:'Hjemmelavede burgere',min:25,veg:0,bud:0,col:['#F6E3D3','#8A4B2F','#F0B640','#6BA368'],ing:[['okse',300],['bolle',2],['salat',.5],['cherry',100],['log',1],['ost',40]],
+st:['Form kødet til 2 bøffer, og krydr med salt og peber.','Steg bøfferne 3–4 min på hver side. Læg ost på det sidste minut.','Rist bollerne, og byg burgerne med salat, tomat og løg.']},
+{id:'risotto',t:'Grøntsagsrisotto',min:30,veg:1,bud:0,col:['#EEF3DD','#E9DFB8','#7FB069','#C9A36B'],ing:[['rris',150],['champ',150],['aert',100],['log',1],['parm',40],['boul',1]],
+st:['Opløs bouillon i 7 dl kogende vand.','Svits løg og champignon, og tilsæt risene.','Tilsæt bouillon lidt ad gangen under omrøring i ca. 18 min.','Vend ærter og parmesan i til sidst.']}];
+const RM=Object.fromEntries(R.map(r=>[r.id,r]));
+
+/* ---------- state ---------- */
+const KEY='kk_state_v1';
+let S={fridge:[],fav:[],shop:[],plan:{},consent:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v}}catch(e){}
+try{if(!localStorage.getItem('kk_seeded_v1')){if(!S.fridge.length)S.fridge=['aeg','pasta','log','tomat'];localStorage.setItem('kk_seeded_v1','1')}}catch(e){if(!S.fridge.length)S.fridge=['aeg','pasta','log','tomat']}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let U={tab:'fridge',filter:'all',detail:null,serv:2,steps:{},legal:null,addedMsg:'',modal:null};
+
+/* ---------- logik ---------- */
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const findIng=txt=>{const n=norm(txt);for(const id in I){if(norm(I[id][0])===n||I[id][3].includes(n))return id}return null};
+const has=id=>S.fridge.includes(id);
+const score=r=>{const h=r.ing.filter(([id])=>has(id)).length;return{h,n:r.ing.length}};
+const possible=()=>R.filter(r=>{const s=score(r);return s.h/s.n>=.5}).length;
+const fmtQ=(q,u)=>{if(q==null)return'';let v=u==='g'?Math.round(q/10)*10:Math.round(q*2)/2;const s=String(v).replace('.',',').replace(',5','½').replace(/^0½/,'½');return`${s} ${u}`};
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const DN=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'],MN=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+const week=()=>{const out=[],t=new Date();for(let i=0;i<7;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);out.push({k:dkey(d),lab:i===0?'I dag':i===1?'I morgen':DN[d.getDay()][0].toUpperCase()+DN[d.getDay()].slice(1),sub:`${d.getDate()}. ${MN[d.getMonth()]}`})}return out};
+// indkøbsliste: én række pr. ingrediens (nøgle = ingrediens-id eller tekst) – fikser dubletter manuel vs. opskrift
+const shopKey=(id,txt)=>id||'x:'+norm(txt);
+function addShop(list){let n=0;for(const it of list){const k=shopKey(it.id,it.name);const ex=S.shop.find(s=>s.k===k);if(ex){if(it.q!=null){ex.q=it.q;ex.u=it.u}ex.done=false}else{S.shop.push({k,id:it.id||null,name:it.id?I[it.id][0]:it.name.trim(),cat:it.id?I[it.id][1]:'Andet',q:it.q??null,u:it.u??null,done:false});n++}}save();return n}
+const missing=(r,serv)=>r.ing.filter(([id])=>!has(id)).map(([id,q])=>({id,q:q*serv/2,u:I[id][2]}));
+
+/* ---------- illustration (farverig tallerken, ingen ekstern tjeneste) ---------- */
+function illus(r,size){const[bg,a,b,c]=r.col;const dots=[];let s=r.id.length*7;for(let i=0;i<9;i++){s=(s*37+11)%101;const ang=i*0.7+s/30,rad=8+(s%14);dots.push(`<circle cx="${50+Math.cos(ang)*rad}" cy="${50+Math.sin(ang)*rad}" r="${3+(s%4)}" fill="${[b,c][i%2]}"/>`)}
+return`<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true" style="flex:none;border-radius:${size>100?'20px':'14px'}"><rect width="100" height="100" fill="${bg}"/><circle cx="52" cy="54" r="36" fill="rgba(0,0,0,.07)"/><circle cx="50" cy="50" r="36" fill="#fff"/><circle cx="50" cy="50" r="28" fill="${a}"/>${dots.join('')}<path d="M84 20v24M88 20v10q0 4-4 4M80 20v10q0 4 4 4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".85"/></svg>`}
+
+/* ---------- views ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+function vFridge(){
+const tags=S.fridge.map(f=>{const cus=f.startsWith('x:');const n=cus?f.slice(2):I[f][0];return`<span class="tag${cus?' x':''}">${esc(n)}<button data-a="rmF" data-v="${esc(f)}" aria-label="Fjern ${esc(n)}">${ic('x')}</button></span>`}).join('');
+const q=QUICK.filter(id=>!has(id)).map(id=>`<button class="chip" data-a="addQ" data-v="${id}">${ic('plus')}${I[id][0]}</button>`).join('');
+const top=[...R].sort((a,b)=>{const x=score(a),y=score(b);return y.h/y.n-x.h/x.n}).slice(0,3);
+const n=possible();
+return`<style>.cta{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);width:min(calc(100% - 36px),424px);height:60px;border-radius:18px;font-size:18px;box-shadow:0 8px 24px rgba(74,124,89,.35);z-index:15}.mini{display:flex;gap:12px;align-items:center;padding:10px;border-radius:14px;width:100%;text-align:left}.mini:hover{background:var(--sageS)}</style>
+<h1>Dit køleskab</h1>
+<p class="sub">Tilføj det, du har. Vi finder aftensmaden og bruger rester først.</p>
+<form class="row" id="fAdd" autocomplete="off"><input class="in" id="fIn" list="ingL" placeholder="Tilføj ingrediens…" aria-label="Tilføj ingrediens"><button class="btn" aria-label="Tilføj">${ic('plus')}</button></form>
+<datalist id="ingL">${Object.values(I).map(v=>`<option value="${v[0]}">`).join('')}</datalist>
+${q?`<h2>Hurtig-tilføj</h2><div class="chips">${q}</div>`:''}
+<h2>I køleskabet <span class="mut">(${S.fridge.length})</span></h2>
+${S.fridge.length?`<div class="chips">${tags}</div>`:`<div class="card mut">Køleskabet er tomt. Tilføj et par varer ovenfor.</div>`}
+<h2>Bedste match lige nu</h2><div class="card" style="padding:6px">${top.map(r=>{const s=score(r);return`<button class="mini" data-a="open" data-v="${r.id}">${illus(r,48)}<span style="flex:1"><b>${esc(r.t)}</b><br><span class="mut">${s.h} af ${s.n} ingredienser</span></span>${ic('chev')}</button>`}).join('')}</div>
+<div style="height:76px" aria-hidden="true"></div>
+<button class="btn cta" data-a="find" ${n?'':'disabled'}>Find aftensmad nu (${n})</button>`}
+
+function pill(r,short){const s=score(r);const ok=s.h/s.n>=.5;return`<span class="pill ${ok?'g':'t'}">${short?`${s.h} af ${s.n} ingredienser`:`Du har ${s.h} ud af ${s.n} ingredienser`}</span>`}
+const metaT=r=>`<span class="mt">${ic('clock')}${r.min} min</span>${r.veg?'<span class="mt">Vegetar</span>':''}${r.bud?'<span class="mt">SU-venlig</span>':''}`;
+function heartBtn(id,big){const on=S.fav.includes(id);return`<button class="hb" data-a="fav" data-v="${id}" aria-pressed="${on}" aria-label="${on?'Fjern fra':'Tilføj til'} favoritter" style="color:${on?'var(--terB)':'var(--mut)'};width:44px;height:44px;display:grid;place-items:center;border-radius:50%${big?';background:var(--card);box-shadow:var(--sh)':''}">${ic('heart',on?'var(--terB)':null)}</button>`}
+
+function vRecipes(){
+const F=[['all','Alle'],['fav','Favoritter'],['u20','Under 20 min'],['su','SU-venlig'],['veg','Vegetar']];
+let list=R.filter(r=>U.filter==='all'||(U.filter==='fav'&&S.fav.includes(r.id))||(U.filter==='u20'&&r.min<=20)||(U.filter==='su'&&r.bud)||(U.filter==='veg'&&r.veg));
+list.sort((a,b)=>(S.fav.includes(b.id)-S.fav.includes(a.id))||(score(b).h/score(b).n-score(a).h/score(a).n));
+return`<style>.rc{display:flex;gap:14px;align-items:center;padding:12px;margin-bottom:12px;position:relative}.rc .op{flex:1;display:flex;gap:14px;align-items:center;text-align:left}.meta{display:flex;gap:6px 12px;align-items:center;color:var(--mut);font-size:14px;margin:4px 0 8px;flex-wrap:wrap}</style>
+<h1>Opskrifter</h1><p class="sub">Sorteret efter hvad du allerede har.</p>
+<div class="chips" style="margin-bottom:18px">${F.map(([k,l])=>`<button class="chip${U.filter===k?' on':''}" data-a="filt" data-v="${k}" aria-pressed="${U.filter===k}">${l}</button>`).join('')}</div>
+${list.length?list.map(r=>`<div class="card rc"><button class="op" data-a="open" data-v="${r.id}">${illus(r,72)}<span><b style="font-size:17px">${esc(r.t)}</b><span class="meta">${metaT(r)}</span>${pill(r,1)}</span></button>${heartBtn(r.id)}</div>`).join(''):`<div class="card mut">Ingen opskrifter her endnu. ${U.filter==='fav'?'Tryk på hjertet på en opskrift for at gemme den.':''}</div>`}`}
+
+function vDetail(){
+const r=RM[U.detail],sv=U.serv,miss=missing(r,sv),done=U.steps[r.id]||[];
+return`<style>.hero{position:relative;margin:-20px -18px 0}.hero svg{width:100%;height:auto;border-radius:0 0 28px 28px!important;display:block;max-height:280px}.hero .tl{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}.round{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center}.ing{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.ing:last-child{border:0}.ing.m b{color:var(--ter)}.stp{display:flex;gap:12px;padding:12px 0;align-items:flex-start;text-align:left;width:100%}.cb{width:28px;height:28px;border-radius:9px;border:2px solid var(--sage);display:grid;place-items:center;flex:none;color:#fff}.cb svg{width:16px;height:16px}.stp.d .cb{background:var(--sage)}.stp.d span{text-decoration:line-through;color:var(--mut)}.stepper{display:flex;align-items:center;gap:6px;background:var(--sageS);border-radius:14px;padding:4px}.stepper button{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--sage)}.stepper button:disabled{opacity:.3}</style>
+<div class="hero">${illus(r,460).replace('viewBox="0 0 100 100" width="460" height="460"','viewBox="0 12 100 76" preserveAspectRatio="xMidYMid slice"')}<div class="tl"><button class="round" data-a="back" aria-label="Tilbage">${ic('back')}</button>${heartBtn(r.id,1)}</div></div>
+<h1 style="margin-top:18px">${esc(r.t)}</h1>
+<p class="meta" style="margin:8px 0 14px">${metaT(r)}</p>${pill(r)}
+<div class="row" style="justify-content:space-between;margin-top:22px"><h2 style="margin:0">Ingredienser</h2><div class="stepper" role="group" aria-label="Portioner"><button data-a="serv" data-v="-1" ${sv<=1?'disabled':''} aria-label="Færre">${ic('minus')}</button><b style="min-width:64px;text-align:center">${sv} pers.</b><button data-a="serv" data-v="1" ${sv>=4?'disabled':''} aria-label="Flere">${ic('plus')}</button></div></div>
+<div class="card" style="margin-top:12px;padding:4px 16px">${r.ing.map(([id,q])=>{const m=!has(id);return`<div class="ing${m?' m':''}"><b>${I[id][0]}${m?' <span class="pill t" style="margin-left:6px">mangler</span>':''}</b><span class="mut">${fmtQ(q*sv/2,I[id][2])}</span></div>`}).join('')}</div>
+${miss.length?`<button class="btn ter wide" style="margin-top:14px" data-a="addMiss">${ic('plus')} Tilføj ${miss.length} manglende til indkøbsliste</button>`:`<p class="pill g" style="margin-top:14px">Du har alt, du skal bruge</p>`}
+<h2>Sådan gør du</h2><div class="card" style="padding:4px 16px">${r.st.map((s,i)=>`<button class="stp${done.includes(i)?' d':''}" data-a="step" data-v="${i}" aria-pressed="${done.includes(i)}"><span class="cb">${done.includes(i)?ic('check'):''}</span><span><b>Trin ${i+1}.</b> ${s}</span></button>`).join('')}</div>`}
+
+function vWeek(){
+const W=week(),planned=W.filter(d=>S.plan[d.k]);const dn=planned.filter(d=>S.plan[d.k].done).length;
+return`<style>.day{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px}.day .dl{width:84px;flex:none}.day .dl b{display:block}.dc{width:32px;height:32px;border-radius:50%;border:2px dashed var(--sage);background:var(--sageS);display:grid;place-items:center;flex:none;color:#fff}.dc.on{background:var(--sage);border-style:solid}.dc svg{width:16px;height:16px}.pick{flex:1;text-align:left;color:var(--sage);font-weight:700;min-height:44px}.dt{flex:1;font-weight:700}.dt.s{text-decoration:line-through;color:var(--mut)}</style>
+<h1>Ugeplan</h1><p class="sub">${planned.length?`${dn} lavet færdig • ${planned.length-dn} tilbage`:'Planlæg de næste 7 dage – så slipper du for at tænke over det kl. 17.'}</p>
+${W.map(d=>{const p=S.plan[d.k];const r=p&&RM[p.r];return`<div class="card day"><div class="dl"><b>${d.lab}</b><span class="mut">${d.sub}</span></div>${r?`<button class="dc${p.done?' on':''}" data-a="dayDone" data-v="${d.k}" role="checkbox" aria-checked="${!!p.done}" aria-label="Markér ${esc(r.t)} som lavet">${p.done?ic('check'):''}</button><button class="dt${p.done?' s':''}" style="text-align:left" data-a="open" data-v="${r.id}">${esc(r.t)}</button><button data-a="dayRm" data-v="${d.k}" aria-label="Fjern" style="width:44px;height:44px;display:grid;place-items:center;color:var(--mut)">${ic('x')}</button>`:`<button class="pick" data-a="pick" data-v="${d.k}">+ Vælg opskrift</button>`}</div>`}).join('')}
+${planned.length?`<button class="btn wide" style="margin-top:10px" data-a="weekShop">${ic('list')} Lav samlet indkøbsliste</button>${U.addedMsg?`<p class="mut" style="text-align:center">${U.addedMsg}</p>`:''}
+<div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn ghost" data-a="tab" data-v="shop">Åbn indkøbsliste</button><button class="btn ghost" style="color:var(--ter);background:var(--terS)" data-a="weekClear">${ic('trash')} Ryd uge</button></div>`:''}`}
+
+function vShop(){
+const open=S.shop.filter(s=>!s.done),found=S.shop.filter(s=>s.done);
+const row=s=>`<button class="si${s.done?' d':''}" data-a="tick" data-v="${esc(s.k)}" role="checkbox" aria-checked="${s.done}"><span class="cb">${s.done?ic('check'):''}</span><span style="flex:1">${esc(s.name)}${s.q!=null?` <span class="mut">— ${fmtQ(s.q,s.u)}</span>`:''}</span></button>`;
+return`<style>.si{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600}.si:last-child{border:0}.si .cb{width:26px;height:26px;border-radius:8px;border:2px solid var(--sage);display:grid;place-items:center;flex:none;color:#fff}.si .cb svg{width:15px;height:15px}.si.d{color:var(--mut)}.si.d .cb{background:var(--sage)}.si.d span:last-child{text-decoration:line-through}.cat{font-size:13px;font-weight:800;color:var(--sage);margin:18px 0 4px}</style>
+<div class="row" style="justify-content:space-between"><h1>Indkøbsliste</h1><button data-a="legal" aria-label="Juridisk og privatliv" style="width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--card);box-shadow:var(--sh);color:var(--sage)">${ic('shield')}</button></div>
+<p class="sub">Sorteret efter butikkens afdelinger.</p>
+<form class="row" id="sAdd" autocomplete="off"><input class="in" id="sIn" list="ingL2" placeholder="Tilføj vare…" aria-label="Tilføj vare"><button class="btn" aria-label="Tilføj">${ic('plus')}</button></form>
+<datalist id="ingL2">${Object.values(I).map(v=>`<option value="${v[0]}">`).join('')}</datalist>
+${open.length?`<div class="card" style="margin-top:18px;padding:2px 16px 8px">${CATS.map(c=>{const it=open.filter(s=>s.cat===c);return it.length?`<div class="cat">${c}</div>${it.map(row).join('')}`:''}).join('')}</div>`:`<div class="card mut" style="margin-top:18px">Listen er tom. Tilføj manglende varer fra en opskrift eller ugeplanen.</div>`}
+${found.length?`<h2>Fundet <span class="mut">(${found.length})</span></h2><div class="card" style="padding:2px 16px">${found.map(row).join('')}</div><button class="btn ghost wide" style="margin-top:12px" data-a="clearDone">${ic('trash')} Ryd afkrydsede varer</button>`:''}`}
+
+const LEGAL={
+priv:['Privatlivspolitik','KøleskabsKokkens gemmer alle dine data (køleskab, favoritter, ugeplan og indkøbsliste) lokalt på din enhed. Vi sender ingen personoplysninger til en server. Hvis du siger ja til anonym statistik, indsamles kun anonyme brugsdata uden mulighed for at identificere dig. Dataansvarlig: [FIRMANAVN], CVR [CVR-NR], [ADRESSE], [E-MAIL]. Du kan til enhver tid slette alle data under “Slet alle mine data”. Du kan klage til Datatilsynet.'],
+terms:['Vilkår for brug','Appen er til personligt brug og kræver, at du er mindst 15 år. Opskrifter og mængder er vejledende – tjek altid for allergener. [FIRMANAVN] er ikke ansvarlig for madlavningsresultater eller allergiske reaktioner.'],
+cookie:['Cookiepolitik','Vi bruger kun lokal lagring, som er nødvendig for, at appen kan huske dine varer. Anonym statistik bruges kun, hvis du har givet samtykke. Du kan ændre dit valg under “Cookie-indstillinger”.'],
+refund:['Refusionspolitik','Appen er gratis. Hvis der senere tilbydes betalte funktioner, gælder 14 dages fortrydelsesret efter forbrugeraftaleloven, og køb via App Store / Google Play refunderes efter deres regler.'],
+a11y:['Tilgængelighedserklæring','Vi stræber efter at følge WCAG 2.1 AA: tilstrækkelig farvekontrast, store trykflader og skærmlæser-etiketter. Fandt du et problem? Skriv til [E-MAIL].'],
+about:['Om os','KøleskabsKokkens hjælper travle mennesker med at beslutte aftensmad ud fra det, de har – og smide mindre mad ud. Udviklet af [FIRMANAVN], [ADRESSE], CVR [CVR-NR].']};
+function vLegal(){
+if(U.legal){const[t,b]=LEGAL[U.legal];return`<button class="row" data-a="legalBack" style="color:var(--sage);font-weight:700;min-height:44px">${ic('back')} Juridisk</button><h1>${t}</h1><div class="card" style="margin-top:14px"><p style="margin:0">${b}</p></div><p class="mut">Felter i [kantede parenteser] er pladsholdere, der skal udfyldes før lancering.</p>`}
+return`<style>.lg{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px 0;border-bottom:1px solid var(--line);font-weight:600;text-align:left}.lg:last-child{border:0}</style>
+<button class="row" data-a="tab" data-v="shop" style="color:var(--sage);font-weight:700;min-height:44px">${ic('back')} Indkøbsliste</button><h1>Juridisk og privatliv</h1><p class="sub">Alt gemmes kun på din enhed.</p>
+<div class="card" style="padding:2px 16px">${Object.entries(LEGAL).map(([k,[t]])=>`<button class="lg" data-a="legalOpen" data-v="${k}">${t}${ic('chev')}</button>`).join('')}<button class="lg" data-a="consent">Cookie-indstillinger${ic('chev')}</button></div>
+<button class="btn wide" style="margin-top:18px;background:var(--terS);color:var(--ter)" data-a="wipe">${ic('trash')} Slet alle mine data</button>`}
+
+/* ---------- modaler ---------- */
+function modal(html){U.modal=html;$('#ovl').innerHTML=html?`<div class="ov" data-a="ovClose"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`:'';if(html)setTimeout(()=>{const f=$('#ovl .sheet button,#ovl .sheet input');f&&f.focus()},30)}
+function consentSheet(){const c=S.consent||{};return`<h3>Før vi går i gang</h3><p class="mut" style="margin:0 0 8px">Vi gemmer dine varer lokalt på din enhed. Vælg, hvad du ellers siger ja til.</p>
+<div class="sw"><label for="cS"><b>Anonym statistik</b><br><span class="mut">Hjælper os med at forbedre appen. Ingen personoplysninger.</span></label><input type="checkbox" class="tg" id="cS" ${c.stats?'checked':''}></div>
+<div class="sw"><label for="cA"><b>Jeg er fyldt 15 år</b><br><span class="mut">Påkrævet for at bruge appen.</span></label><input type="checkbox" class="tg" id="cA" ${c.age?'checked':''}></div>
+<div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn ghost" style="flex:1" data-a="cReject" ${c.age?'':'disabled'}>Afvis statistik</button><button class="btn" style="flex:1" data-a="cAccept" ${c.age?'':'disabled'}>Accepter alle</button><button class="btn ghost wide" data-a="cSave" ${c.age?'':'disabled'}>Gem valg</button></div>
+<p class="mut" style="margin-bottom:0">Læs <button data-a="cLegal" style="color:var(--sage);font-weight:700;text-decoration:underline">privatlivspolitikken</button>.</p>`}
+function pickSheet(k){return`<h3>Vælg opskrift</h3><p class="mut" style="margin:0 0 8px">Sorteret efter hvad du har.</p>${[...R].sort((a,b)=>score(b).h/score(b).n-score(a).h/score(a).n).map(r=>`<button class="row" style="width:100%;text-align:left;padding:8px 0" data-a="pickR" data-v="${k}|${r.id}">${illus(r,48)}<span style="flex:1"><b>${esc(r.t)}</b><br><span class="mut">${r.min} min · ${score(r).h}/${score(r).n} ingredienser</span></span></button>`).join('')}<button class="btn ghost wide" style="margin-top:10px" data-a="close">Annuller</button>`}
+const confirmSheet=(t,b,a,lbl)=>`<h3>${t}</h3><p class="mut">${b}</p><div class="row"><button class="btn ghost" style="flex:1" data-a="close">Annuller</button><button class="btn ter" style="flex:1" data-a="${a}">${lbl}</button></div>`;
+
+/* ---------- render ---------- */
+const TABS=[['fridge','Køleskab','fridge'],['recipes','Opskrifter','book'],['week','Ugeplan','cal'],['shop','Indkøb','list']];
+function render(){
+const v=U.detail?vDetail():U.tab==='legal'?vLegal():{fridge:vFridge,recipes:vRecipes,week:vWeek,shop:vShop}[U.tab]();
+app.innerHTML=v;
+$('#nav').innerHTML=TABS.map(([k,l,i])=>{const on=!U.detail&&(U.tab===k||(U.tab==='legal'&&k==='shop'));const badge=k==='shop'&&S.shop.filter(s=>!s.done).length;return`<button class="${on?'on':''}" data-a="tab" data-v="${k}" aria-current="${on?'page':'false'}"><span style="position:relative">${ic(i)}${badge?`<span style="position:absolute;top:-6px;right:-10px;background:var(--terB);color:#fff;font-size:11px;border-radius:99px;padding:0 6px;line-height:18px">${badge}</span>`:''}</span>${l}</button>`}).join('');
+}
+
+/* ---------- handlinger ---------- */
+const A={
+tab:v=>{U.tab=v;U.detail=null;U.legal=null;scrollTo(0,0)},
+rmF:v=>{S.fridge=S.fridge.filter(f=>f!==v);save()},
+addQ:v=>{if(!has(v))S.fridge.push(v);save()},
+find:()=>{U.tab='recipes';U.filter='all'},
+filt:v=>{U.filter=v},
+open:v=>{U.detail=v;U.serv=2;scrollTo(0,0)},
+back:()=>{U.detail=null},
+fav:v=>{S.fav=S.fav.includes(v)?S.fav.filter(f=>f!==v):[...S.fav,v];save();toast(S.fav.includes(v)?'Gemt som favorit':'Fjernet fra favoritter')},
+serv:v=>{U.serv=Math.min(4,Math.max(1,U.serv+ +v))},
+step:v=>{const a=U.steps[U.detail]||(U.steps[U.detail]=[]);const i=+v;U.steps[U.detail]=a.includes(i)?a.filter(x=>x!==i):[...a,i]},
+addMiss:()=>{const m=missing(RM[U.detail],U.serv);addShop(m);toast(`${m.length} manglende tilføjet til indkøbslisten`)},
+pick:v=>modal(pickSheet(v)),
+pickR:v=>{const[k,r]=v.split('|');S.plan[k]={r,done:false};U.addedMsg='';save();modal(null)},
+dayDone:v=>{S.plan[v].done=!S.plan[v].done;save()},
+dayRm:v=>{delete S.plan[v];U.addedMsg='';save()},
+weekShop:()=>{const sum={};for(const d of week()){const p=S.plan[d.k];if(!p||p.done)continue;for(const it of missing(RM[p.r],2)){(sum[it.id]||(sum[it.id]={...it,q:0})).q+=it.q}}const l=Object.values(sum);addShop(l);U.addedMsg=l.length?`${l.length} varer lagt på listen – mængder er lagt sammen på tværs af dage.`:'Du har allerede alt til ugens retter.'},
+weekClear:()=>modal(confirmSheet('Ryd ugeplanen?','Alle planlagte dage fjernes. Din indkøbsliste bliver ikke ændret.','weekClearOk','Ryd uge')),
+weekClearOk:()=>{for(const d of week())delete S.plan[d.k];U.addedMsg='';save();modal(null)},
+tick:v=>{const s=S.shop.find(x=>x.k===v);if(s)s.done=!s.done;save()},
+clearDone:()=>{S.shop=S.shop.filter(s=>!s.done);save()},
+legal:()=>{U.tab='legal';U.legal=null;scrollTo(0,0)},
+legalOpen:v=>{U.legal=v},legalBack:()=>{U.legal=null},
+consent:()=>modal(consentSheet()),
+cLegal:()=>{modal(null);U.tab='legal';U.legal='priv';U.detail=null;render();setTimeout(()=>{if(!S.consent)modal(consentSheet())},0);return 1},
+wipe:()=>modal(confirmSheet('Slet alle dine data?','Køleskab, favoritter, ugeplan og indkøbsliste slettes permanent fra denne enhed. Det kan ikke fortrydes.','wipeOk','Slet alt')),
+wipeOk:()=>{S={fridge:[],fav:[],shop:[],plan:{},consent:null};try{localStorage.removeItem(KEY);localStorage.setItem('kk_seeded_v1','1')}catch(e){}U.tab='fridge';U.legal=null;modal(consentSheet());toast('Alle data er slettet')},
+close:()=>modal(null),
+cAccept:()=>{S.consent={stats:true,age:true};save();modal(null)},
+cReject:()=>{S.consent={stats:false,age:true};save();modal(null)},
+cSave:()=>{S.consent={stats:$('#cS').checked,age:true};save();modal(null)}};
+
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+const a=b.dataset.a;
+if(a==='ovClose'){if(e.target===b&&S.consent)modal(null);return}
+if(!A[a])return;e.preventDefault();
+if(A[a](b.dataset.v))return;
+render();
+});
+document.addEventListener('change',e=>{if(e.target.id==='cA'){$('#ovl').querySelectorAll('[data-a=cReject],[data-a=cAccept],[data-a=cSave]').forEach(b=>b.disabled=!e.target.checked)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&U.modal&&S.consent)modal(null)});
+document.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.id==='fAdd'){const v=$('#fIn').value;if(!v.trim())return;const id=findIng(v);const key=id||'x:'+v.trim();if(!S.fridge.some(f=>f===key||(f.startsWith('x:')&&norm(f.slice(2))===norm(v))))S.fridge.push(key);save();render();$('#fIn').focus();if(!id)toast('Tilføjet – men den indgår ikke i vores opskrifter endnu')}
+if(e.target.id==='sAdd'){const v=$('#sIn').value;if(!v.trim())return;const id=findIng(v);addShop([{id,name:v}]);render();$('#sIn').focus()}});
+// ugeplan følger med over midnat
+let lastDay=dkey(new Date());setInterval(()=>{const d=dkey(new Date());if(d!==lastDay){lastDay=d;if(U.tab==='week'&&!U.modal)render()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastDay=dkey(new Date());if(!U.modal)render()}});
+
+render();
+if(!S.consent)modal(consentSheet());
+}
+</script>
+</body>
+</html>

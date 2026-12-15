@@ -1,0 +1,32 @@
+{
+  "name": "koleskabskokkens",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "ocr": "node scripts/copy-ocr.mjs",
+    "dev": "npm run ocr && vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run ocr && npm run typecheck && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "@tesseract.js-data/dan": "^1.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
