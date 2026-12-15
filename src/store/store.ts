@@ -69,6 +69,14 @@ export const addToFridge = (text: string) => {
   return { item, isNew };
 };
 
+/** Returnerer, hvor mange der var nye. */
+export const addManyToFridge = (texts: readonly string[]): number => {
+  const have = new Set(state.fridge.map((f) => f.key));
+  const fresh = texts.map((t) => toFridgeItem(t)).filter((f) => !have.has(f.key) && have.add(f.key));
+  if (fresh.length) update({ fridge: [...state.fridge, ...fresh] });
+  return fresh.length;
+};
+
 export const removeFromFridge = (key: ItemKey) => update({ fridge: state.fridge.filter((f) => f.key !== key) });
 
 export const setExpiry = (key: ItemKey, expires: ISODate | null) =>

@@ -4,6 +4,7 @@ export const LEGAL = {
     body: [
       'KøleskabsKokkens gemmer alle dine data (køleskab, udløbsdatoer, favoritter, ugeplan og indkøbsliste) lokalt på din enhed. Vi sender ingen personoplysninger til en server.',
       'Hvis du siger ja til anonym statistik, indsamles kun anonyme brugsdata uden mulighed for at identificere dig.',
+      'Når du scanner en kvittering, læses billedet i browseren på din egen enhed. Billedet sendes ikke til nogen og gemmes ikke. Kun de varer, du selv vælger, bliver lagt i køleskabet.',
       'Påmindelser om udløbsdatoer laves på din egen telefon og sendes ikke gennem en server.',
       'Dataansvarlig: [FIRMANAVN], CVR [CVR-NR], [ADRESSE], [E-MAIL].',
       'Du kan til enhver tid slette alle data under “Slet alle mine data”. Du kan klage til Datatilsynet.',

@@ -3,6 +3,7 @@ import { AddForm } from '../components/AddForm';
 import { ExpirySheet } from '../components/ExpirySheet';
 import { Icon } from '../components/Icon';
 import { PlateArt } from '../components/PlateArt';
+import { ScanSheet } from '../components/ScanSheet';
 import { toast } from '../components/Toast';
 import { ingredient, QUICK_ADD } from '../data/ingredients';
 import { RECIPES } from '../data/recipes';
@@ -44,6 +45,7 @@ export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
   const { fridge } = useStore();
   const { owned, today, sort } = useKitchen();
   const [editing, setEditing] = useState<ItemKey | null>(null);
+  const [scanning, setScanning] = useState(false);
   const soon = soonItems(fridge, today);
   const editingItem = fridge.find((f) => f.key === editing);
   const quick = QUICK_ADD.filter((id) => !owned.has(id));
@@ -83,6 +85,7 @@ export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
       )}
 
       <AddForm label="Tilføj ingrediens" placeholder="Tilføj ingrediens…" onAdd={add} />
+      <button className="btn soft scan" onClick={() => setScanning(true)}><Icon name="camera" />Scan kvittering</button>
 
       {quick.length > 0 && (
         <section>
@@ -131,6 +134,7 @@ export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
         </ul>
       </section>
 
+      {scanning && <ScanSheet onClose={() => setScanning(false)} />}
       {editingItem && <ExpirySheet item={editingItem} today={today} onClose={() => setEditing(null)} />}
 
       <div className="cta-bar">
