@@ -1,12 +1,9 @@
 import { OfferStrip } from '../components/OfferStrip';
-import { FavoriteButton, MatchLabel, OfferLabel, RecipeFacts, SoonLabel } from '../components/RecipeBits';
-import { PlateArt } from '../components/PlateArt';
+import { RecipeList } from '../components/RecipeList';
 import { SearchField } from '../components/SearchField';
 import { RECIPES } from '../data/recipes';
 import type { Recipe } from '../data/types';
-import { matchOf } from '../lib/match';
 import { cheapestFirst, useOffers } from '../lib/offers';
-import { go } from '../lib/router';
 import { searchRecipes } from '../lib/search';
 import { useKitchen } from '../lib/useKitchen';
 import { useStore } from '../store/store';
@@ -50,23 +47,7 @@ export const Recipes = ({ view, onView }: { view: RecipeView; onView: (v: Recipe
         <OfferStrip offers={offers} onPick={(name) => onView({ filter: 'alle', query: name })} />
       )}
       {list.length ? (
-        <ul className="plain recipe-list" aria-label="Opskrifter">
-          {list.map((r) => (
-            <li key={r.id} className="recipe-row">
-              <button className="recipe-open" onClick={() => go(`opskrift/${r.id}`)}>
-                <PlateArt recipe={r} />
-                <span className="recipe-text">
-                  <b>{r.title}</b>
-                  <RecipeFacts recipe={r} />
-                  <MatchLabel match={matchOf(r, owned)} />
-                  <SoonLabel recipe={r} soon={soon} />
-                  <OfferLabel recipe={r} offers={offers} />
-                </span>
-              </button>
-              <FavoriteButton recipe={r} />
-            </li>
-          ))}
-        </ul>
+        <RecipeList recipes={list} owned={owned} soon={soon} offers={offers} label="Opskrifter" featureFirst={!query.trim()} />
       ) : (
         noOffers ? <p className="empty">Der er ikke lagt tilbud ind for denne uge.</p>
         : query.trim() ? <p className="empty">Ingen opskrifter passer til “{query.trim()}”{filter !== 'alle' && ` under ${FILTERS[filter].label}`}. Prøv en anden ingrediens.</p>

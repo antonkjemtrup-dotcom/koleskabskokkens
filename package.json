@@ -12,13 +12,13 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@fontsource-variable/figtree": "^5.3.1",
     "@playwright/test": "^1.66.0",
     "@tesseract.js-data/dan": "^1.0.0",
     "@types/node": "^26.6.12",

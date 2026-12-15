@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AddForm } from '../components/AddForm';
 import { ExpirySheet } from '../components/ExpirySheet';
 import { Icon } from '../components/Icon';
-import { PlateArt } from '../components/PlateArt';
+import { RecipeList } from '../components/RecipeList';
 import { ScanSheet } from '../components/ScanSheet';
 import { toast } from '../components/Toast';
 import { ingredient, QUICK_ADD } from '../data/ingredients';
@@ -11,8 +11,8 @@ import type { ItemKey } from '../data/types';
 import { shortDate } from '../lib/dates';
 import { expiryText, soonItems } from '../lib/expiry';
 import { isPossible, matchOf } from '../lib/match';
+import { useOffers } from '../lib/offers';
 import { canNotify } from '../lib/reminders';
-import { go } from '../lib/router';
 import { useKitchen } from '../lib/useKitchen';
 import { addToFridge, removeFromFridge, setReminders, useStore } from '../store/store';
 
@@ -43,7 +43,8 @@ const ReminderSwitch = () => {
 
 export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
   const { fridge } = useStore();
-  const { owned, today, sort } = useKitchen();
+  const { owned, soon: soonSet, today, sort } = useKitchen();
+  const offers = useOffers();
   const [editing, setEditing] = useState<ItemKey | null>(null);
   const [scanning, setScanning] = useState(false);
   const soon = soonItems(fridge, today);
@@ -69,11 +70,11 @@ export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
           <ul>
             {soon.map((f) => (
               <li key={f.key}>
-                <button className="soon-what" aria-label={`${f.name}, ${expiryText(f.expires, today)}. Ret udløbsdato`} onClick={() => setEditing(f.key)}>
-                  <b>{f.name}</b><span>{expiryText(f.expires, today)}</span>
+                <button className="soon-what" onClick={() => setEditing(f.key)}>
+                  <b>{f.name}</b><span>{expiryText(f.expires, today)}</span><span className="sr-only">Ret udløbsdato</span>
                 </button>
                 {f.expires < today
-                  ? <button className="soon-find" onClick={() => removeFromFridge(f.key)} aria-label={`Smid ${f.name} ud`}>Smid ud</button>
+                  ? <button className="soon-find" onClick={() => { removeFromFridge(f.key); toast(`${f.name} smidt ud`); }} aria-label={`Smid ud: ${f.name}`}>Smid ud</button>
                   : f.ingredientId && <button className="soon-find" onClick={() => onFind(f.name)} aria-label={`Find opskrift med ${f.name}`}>Find opskrift</button>}
               </li>
             ))}
@@ -105,10 +106,12 @@ export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
           <ul className="chips" aria-label="Varer i køleskabet">
             {fridge.map((f) => (
               <li key={f.key} className={f.ingredientId ? 'tag' : 'tag custom'}>
-                <button className="tag-name" onClick={() => setEditing(f.key)} aria-label={`Udløbsdato for ${f.name}${f.expires ? `: ${shortDate(f.expires)}` : ''}`}>
-                  {f.name}{f.expires && <span className="tag-date">{shortDate(f.expires)}</span>}
+                <button className="tag-name" onClick={() => setEditing(f.key)}>
+                  <span className="sr-only">Udløbsdato for </span>
+                  <span className="tag-text">{f.name}</span>
+                  {f.expires && <span className="tag-date"> {shortDate(f.expires)}</span>}
                 </button>
-                <button onClick={() => removeFromFridge(f.key)} aria-label={`Fjern ${f.name}`}><Icon name="x" /></button>
+                <button className="icon-x" onClick={() => removeFromFridge(f.key)} aria-label={`Fjern ${f.name}`}><Icon name="x" /></button>
               </li>
             ))}
           </ul>
@@ -118,20 +121,7 @@ export const Fridge = ({ onFind }: { onFind: (query?: string) => void }) => {
 
       <section>
         <h2>Bedste match lige nu</h2>
-        <ul className="plain">
-          {sort(RECIPES).slice(0, 3).map((r) => {
-            const m = matchOf(r, owned);
-            return (
-              <li key={r.id}>
-                <button className="mini" onClick={() => go(`opskrift/${r.id}`)}>
-                  <PlateArt recipe={r} />
-                  <span><b>{r.title}</b><span className="muted">{m.have} af {m.total} ingredienser</span></span>
-                  <Icon name="chev" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <RecipeList recipes={sort(RECIPES).slice(0, 3)} owned={owned} soon={soonSet} offers={offers} label="Bedste match" featureFirst />
       </section>
 
       {scanning && <ScanSheet onClose={() => setScanning(false)} />}

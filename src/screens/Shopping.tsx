@@ -1,5 +1,6 @@
 import { AddForm } from '../components/AddForm';
 import { Icon } from '../components/Icon';
+import { toast } from '../components/Toast';
 import { CATEGORIES } from '../data/ingredients';
 import type { Offer, ShopItem } from '../data/types';
 import { joinNames } from '../lib/expiry';
@@ -49,7 +50,7 @@ export const Shopping = () => {
         <section>
           <h2>Fundet <span className="count">({found.length})</span></h2>
           <ul className="plain" aria-label="Fundet">{found.map((s) => <Row key={s.key} item={s} />)}</ul>
-          <button className="btn soft wide" onClick={clearDoneItems}>Ryd afkrydsede varer</button>
+          <button className="btn soft wide" onClick={() => { clearDoneItems(); toast('Afkrydsede varer ryddet'); }}>Ryd afkrydsede varer</button>
         </section>
       )}
     </main>

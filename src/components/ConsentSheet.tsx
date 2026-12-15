@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LEGAL } from '../data/legal';
 import { setConsent, useStore } from '../store/store';
 import { Sheet } from './Sheet';
+import { toast } from './Toast';
 
 /** Uden onClose kan arket ikke lukkes: 15+ skal bekræftes først. */
 export const ConsentSheet = ({ onClose }: { onClose?: () => void }) => {
@@ -10,7 +11,7 @@ export const ConsentSheet = ({ onClose }: { onClose?: () => void }) => {
   const [stats, setStats] = useState(consent?.stats ?? false);
   const [policy, setPolicy] = useState(false);
 
-  const choose = (c: { stats: boolean }) => { setConsent({ ...c, ads: false }); onClose?.(); };
+  const choose = (c: { stats: boolean }) => { setConsent({ ...c, ads: false }); toast('Dine valg er gemt'); onClose?.(); };
 
   if (policy) {
     return (

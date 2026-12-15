@@ -4,6 +4,7 @@ import { Icon } from '../components/Icon';
 import { PlateArt } from '../components/PlateArt';
 import { SearchField } from '../components/SearchField';
 import { Sheet } from '../components/Sheet';
+import { toast } from '../components/Toast';
 import { RECIPES, recipeById } from '../data/recipes';
 import type { ISODate } from '../data/types';
 import { dayName, shortDate, weekFrom } from '../lib/dates';
@@ -58,7 +59,7 @@ export const Week = () => {
 
   const makeList = () => {
     const n = shopForWeek(today);
-    setMessage(n ? `${n} ${n === 1 ? 'vare' : 'varer'} lagt på listen – mængder er lagt sammen på tværs af dage.` : 'Du har allerede alt til ugens retter.');
+    setMessage(n ? `Samlet indkøbsliste lavet med ${n} ${n === 1 ? 'vare' : 'varer'}. Mængder er lagt sammen på tværs af dage.` : 'Du har allerede alt til ugens retter.');
   };
 
   return (
@@ -96,7 +97,7 @@ export const Week = () => {
       {picking && <PickSheet day={picking} onClose={() => { setPicking(null); setMessage(''); }} />}
       {clearing && (
         <ConfirmSheet title="Ryd ugeplanen?" body="Alle planlagte dage fjernes. Din indkøbsliste bliver ikke ændret." action="Ryd uge"
-          onClose={() => setClearing(false)} onConfirm={() => { clearWeek(today); setMessage(''); setClearing(false); }} />
+          onClose={() => setClearing(false)} onConfirm={() => { clearWeek(today); setMessage(''); setClearing(false); toast('Ugen er ryddet'); }} />
       )}
     </main>
   );

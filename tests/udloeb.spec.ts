@@ -36,7 +36,7 @@ test('Brug snart ligger øverst, sorteret efter dato, og udløbne varer kan smid
   const y = async (name: string) => (await page.getByRole('heading', { name }).boundingBox())!.y;
   expect(await y('Brug snart')).toBeLessThan(await y('Hurtig-tilføj'));
   await expect(soon).toContainText('udløb for 2 dage siden');
-  await soon.getByRole('button', { name: 'Smid Mælk ud' }).click();
+  await soon.getByRole('button', { name: 'Smid ud: Mælk' }).click();
   expect((await saved(page)).fridge.map((f) => f.key)).not.toContain('maelk');
 
   await soon.getByRole('button', { name: 'Find opskrift med Spinat' }).click();

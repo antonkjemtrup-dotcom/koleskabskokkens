@@ -160,7 +160,7 @@ test.describe('opskrifter', () => {
 
   test('telefonens tilbageknap går tilbage til den skærm, man kom fra', async ({ page }) => {
     await open(page, { fridge: fridge('aeg') });
-    await page.locator('.mini').first().click();
+    await page.getByRole('list', { name: 'Bedste match' }).locator('.recipe-open').first().click();
     await expect(page.getByRole('heading', { name: 'Sådan gør du' })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole('heading', { name: 'Dit køleskab' })).toBeVisible();
