@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+// Tidspunkter i testene er dansk tid, også når GitHubs maskine kører i UTC.
+process.env.TZ = 'Europe/Copenhagen';
+
 const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
 
 export default defineConfig({
