@@ -1,3 +1,4 @@
+import { AdSlot } from '../components/AdSlot';
 import { AddForm } from '../components/AddForm';
 import { Icon } from '../components/Icon';
 import { toast } from '../components/Toast';
@@ -53,6 +54,7 @@ export const Shopping = () => {
           <button className="btn soft wide" onClick={() => { clearDoneItems(); toast('Afkrydsede varer ryddet'); }}>Ryd afkrydsede varer</button>
         </section>
       )}
+      <AdSlot placement="indkøbsliste-bund" />
     </main>
   );
 };

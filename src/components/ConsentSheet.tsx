@@ -9,9 +9,10 @@ export const ConsentSheet = ({ onClose }: { onClose?: () => void }) => {
   const { consent } = useStore();
   const [age, setAge] = useState(consent !== null);
   const [stats, setStats] = useState(consent?.stats ?? false);
+  const [ads, setAds] = useState(consent?.ads ?? false);
   const [policy, setPolicy] = useState(false);
 
-  const choose = (c: { stats: boolean }) => { setConsent({ ...c, ads: false }); toast('Dine valg er gemt'); onClose?.(); };
+  const choose = (c: { stats: boolean; ads: boolean }) => { setConsent(c); toast('Dine valg er gemt'); onClose?.(); };
 
   if (policy) {
     return (
@@ -29,14 +30,18 @@ export const ConsentSheet = ({ onClose }: { onClose?: () => void }) => {
         <input type="checkbox" role="switch" className="switch" checked={stats} onChange={(e) => setStats(e.target.checked)} />
       </label>
       <label className="switch-row">
+        <span><b>Personlige annoncer</b><span className="muted">Appen viser ingen annoncer i dag. Dit valg gælder, hvis de kommer.</span></span>
+        <input type="checkbox" role="switch" className="switch" checked={ads} onChange={(e) => setAds(e.target.checked)} />
+      </label>
+      <label className="switch-row">
         <span><b>Jeg er fyldt 15 år</b><span className="muted">Påkrævet for at bruge appen.</span></span>
         <input type="checkbox" role="switch" className="switch" checked={age} onChange={(e) => setAge(e.target.checked)} />
       </label>
       <div className="btn-row">
-        <button className="btn soft" disabled={!age} onClick={() => choose({ stats: false })}>Afvis statistik</button>
-        <button className="btn" disabled={!age} onClick={() => choose({ stats: true })}>Accepter alle</button>
+        <button className="btn soft" disabled={!age} onClick={() => choose({ stats: false, ads: false })}>Afvis alle</button>
+        <button className="btn" disabled={!age} onClick={() => choose({ stats: true, ads: true })}>Accepter alle</button>
       </div>
-      <button className="btn soft wide" disabled={!age} onClick={() => choose({ stats })}>Gem valg</button>
+      <button className="btn soft wide" disabled={!age} onClick={() => choose({ stats, ads })}>Gem valg</button>
       <p className="muted">Læs <button className="link" onClick={() => setPolicy(true)}>privatlivspolitikken</button>.</p>
     </Sheet>
   );

@@ -21,6 +21,7 @@ export const LEGAL = {
     title: 'Cookiepolitik',
     body: [
       'Vi bruger kun lokal lagring, som er nødvendig for, at appen kan huske dine varer. Anonym statistik bruges kun, hvis du har givet samtykke.',
+      'Appen viser ingen annoncer i dag. Personlige annoncer er slået fra, medmindre du selv slår dem til.',
       'Du kan ændre dit valg under “Cookie-indstillinger”.',
     ],
   },

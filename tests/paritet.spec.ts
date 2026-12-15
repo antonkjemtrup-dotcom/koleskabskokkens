@@ -5,7 +5,7 @@ test.describe('cookie-samtykke', () => {
     await page.goto('./');
     const sheet = page.getByRole('dialog', { name: 'Før vi går i gang' });
     await expect(sheet).toBeVisible();
-    const buttons = ['Afvis statistik', 'Accepter alle', 'Gem valg'];
+    const buttons = ['Afvis alle', 'Accepter alle', 'Gem valg'];
     for (const b of buttons) await expect(sheet.getByRole('button', { name: b })).toBeDisabled();
 
     await page.keyboard.press('Escape');
@@ -15,7 +15,7 @@ test.describe('cookie-samtykke', () => {
 
     await sheet.getByRole('switch', { name: /fyldt 15/ }).check();
     for (const b of buttons) await expect(sheet.getByRole('button', { name: b })).toBeEnabled();
-    await sheet.getByRole('button', { name: 'Afvis statistik' }).click();
+    await sheet.getByRole('button', { name: 'Afvis alle' }).click();
     await expect(sheet).toBeHidden();
     expect((await saved(page)).consent).toEqual({ age15: true, stats: false, ads: false });
 

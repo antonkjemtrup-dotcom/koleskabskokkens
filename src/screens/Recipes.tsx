@@ -1,3 +1,4 @@
+import { AdSlot } from '../components/AdSlot';
 import { OfferStrip } from '../components/OfferStrip';
 import { RecipeList } from '../components/RecipeList';
 import { SearchField } from '../components/SearchField';
@@ -53,6 +54,7 @@ export const Recipes = ({ view, onView }: { view: RecipeView; onView: (v: Recipe
         : query.trim() ? <p className="empty">Ingen opskrifter passer til “{query.trim()}”{filter !== 'alle' && ` under ${FILTERS[filter].label}`}. Prøv en anden ingrediens.</p>
         : <p className="empty">Ingen opskrifter her endnu. {filter === 'favoritter' && 'Tryk på hjertet på en opskrift for at gemme den.'}</p>
       )}
+      <AdSlot placement="opskriftsliste-bund" />
     </main>
   );
 };
