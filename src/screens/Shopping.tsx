@@ -1,16 +1,21 @@
 import { AddForm } from '../components/AddForm';
 import { Icon } from '../components/Icon';
 import { CATEGORIES } from '../data/ingredients';
-import type { ShopItem } from '../data/types';
+import type { Offer, ShopItem } from '../data/types';
+import { joinNames } from '../lib/expiry';
+import { formatPrice, useOffers } from '../lib/offers';
 import { go } from '../lib/router';
 import { formatQty } from '../lib/scale';
 import { addToShopping, clearDoneItems, toggleShopItem, useStore } from '../store/store';
 
-const Row = ({ item }: { item: ShopItem }) => (
+const Row = ({ item, offers = [] }: { item: ShopItem; offers?: readonly Offer[] }) => (
   <li>
     <button className="shop-item" role="checkbox" aria-checked={item.done} onClick={() => toggleShopItem(item.key)}>
       <span className="box">{item.done && <Icon name="check" />}</span>
-      <span className="shop-name">{item.name}</span>
+      <span className="shop-name">
+        {item.name}
+        {offers.length > 0 && <span className="offer-label">Tilbud: {joinNames(offers.map((o) => `${o.store} ${formatPrice(o.price)}`))}</span>}
+      </span>
       {item.qty !== null && item.unit && <span className="qty">{formatQty(item.qty, item.unit)}</span>}
     </button>
   </li>
@@ -18,6 +23,7 @@ const Row = ({ item }: { item: ShopItem }) => (
 
 export const Shopping = () => {
   const { shopping } = useStore();
+  const offers = useOffers();
   const open = shopping.filter((s) => !s.done);
   const found = shopping.filter((s) => s.done);
   return (
@@ -33,7 +39,9 @@ export const Shopping = () => {
         return items.length > 0 && (
           <section key={c} className="aisle">
             <h2>{c}</h2>
-            <ul className="plain" aria-label={c}>{items.map((s) => <Row key={s.key} item={s} />)}</ul>
+            <ul className="plain" aria-label={c}>{items.map((s) => (
+              <Row key={s.key} item={s} offers={s.ingredientId ? offers.get(s.ingredientId) : undefined} />
+            ))}</ul>
           </section>
         );
       }) : <p className="empty">Listen er tom. Tilføj manglende varer fra en opskrift eller ugeplanen.</p>}

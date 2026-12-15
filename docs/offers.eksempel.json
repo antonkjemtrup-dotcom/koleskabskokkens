@@ -1,0 +1,12 @@
+{
+  "offers": [
+    {
+      "store": "Butikkens navn",
+      "ingredient": "løg",
+      "product": "Gule løg, 1 kg",
+      "price": 9,
+      "validFrom": "2026-01-02",
+      "validTo": "2026-01-08"
+    }
+  ]
+}

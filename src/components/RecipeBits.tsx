@@ -2,6 +2,7 @@ import { ingredient } from '../data/ingredients';
 import type { IngredientId, Recipe } from '../data/types';
 import { joinNames } from '../lib/expiry';
 import { isPossible, usesSoon, type Match } from '../lib/match';
+import type { ActiveOffers } from '../lib/offers';
 import { toggleFavorite, useStore } from '../store/store';
 import { Icon } from './Icon';
 import { toast } from './Toast';
@@ -16,6 +17,11 @@ export const MatchLabel = ({ match, long }: { match: Match; long?: boolean }) =>
 export const SoonLabel = ({ recipe, soon }: { recipe: Recipe; soon: ReadonlySet<IngredientId> }) => {
   const names = usesSoon(recipe, soon).map((id) => ingredient(id).name.toLowerCase());
   return names.length ? <span className="soon-label">Redder {joinNames(names)}</span> : null;
+};
+
+export const OfferLabel = ({ recipe, offers }: { recipe: Recipe; offers: ActiveOffers }) => {
+  const names = recipe.ingredients.flatMap((x) => (offers.has(x.id) ? [ingredient(x.id).name.toLowerCase()] : []));
+  return names.length ? <span className="offer-label">Tilbud på {joinNames(names)}</span> : null;
 };
 
 export const RecipeFacts = ({ recipe }: { recipe: Recipe }) => (

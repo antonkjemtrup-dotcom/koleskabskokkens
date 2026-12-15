@@ -53,7 +53,7 @@ export interface Recipe {
 /** Lokal dato, "2026-12-15". */
 export type ISODate = string;
 
-/** Læses fra public/offers.json, som opdateres i hånden hver uge. */
+/** Læses fra public/offers.json, som opdateres i hånden hver uge. Se README. */
 export interface Offer {
   store: string;
   ingredientId: IngredientId;

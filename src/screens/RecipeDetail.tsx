@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { FavoriteButton, MatchLabel, RecipeFacts } from '../components/RecipeBits';
 import { Icon } from '../components/Icon';
+import { OfferLines } from '../components/OfferStrip';
 import { PlateArt } from '../components/PlateArt';
 import { toast } from '../components/Toast';
 import { ingredient } from '../data/ingredients';
 import type { IngredientId, Recipe } from '../data/types';
 import { matchOf, missingFrom } from '../lib/match';
 import { expiryText } from '../lib/expiry';
+import { useOffers } from '../lib/offers';
 import { back } from '../lib/router';
 import { formatQty, scale } from '../lib/scale';
 import { useKitchen } from '../lib/useKitchen';
@@ -17,6 +19,7 @@ const doneSteps = new Map<string, ReadonlySet<number>>();
 
 export const RecipeDetail = ({ recipe }: { recipe: Recipe }) => {
   const { fridge } = useStore();
+  const offers = useOffers();
   const [persons, setPersons] = useState(2);
   const [done, setDone] = useState(() => doneSteps.get(recipe.id) ?? new Set<number>());
   const { owned, soon, today } = useKitchen();
@@ -68,6 +71,7 @@ export const RecipeDetail = ({ recipe }: { recipe: Recipe }) => {
             );
           })}
         </ul>
+        <OfferLines ids={recipe.ingredients.map((x) => x.id)} offers={offers} />
         {missing.length ? (
           <button className="btn accent wide" onClick={() => { addNeeds(missing); toast(`${missing.length} manglende tilføjet til indkøbslisten`); }}>
             Tilføj {missing.length} manglende til indkøbsliste

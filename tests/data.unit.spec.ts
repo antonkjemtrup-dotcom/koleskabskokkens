@@ -4,6 +4,8 @@ import { RECIPES } from '../src/data/recipes';
 import { findIngredient, norm } from '../src/lib/find';
 import { sumNeeds, putNeeds, putManual } from '../src/lib/merge';
 import { formatQty } from '../src/lib/scale';
+import { readFileSync } from 'node:fs';
+import { activeOffers, formatPrice, parseOffers } from '../src/lib/offers';
 import { searchRecipes } from '../src/lib/search';
 import { addDays, dayName, daysBetween } from '../src/lib/dates';
 
@@ -102,4 +104,24 @@ test('datoer tåler årsskifte og sommertid', () => {
   expect(addDays('2027-03-27', 2)).toBe('2027-03-29');
   expect(daysBetween('2027-03-27', '2027-03-29')).toBe(2);
   expect(dayName('2026-12-31', '2027-01-01')).toBe('I morgen');
+});
+
+test('public/offers.json er gyldig', () => {
+  for (const f of ['public/offers.json', 'docs/offers.eksempel.json']) {
+    expect(parseOffers(JSON.parse(readFileSync(f, 'utf8'))).errors, f).toEqual([]);
+  }
+});
+
+test('fejl i tilbud forklares, og kun gyldige datoer er aktive', () => {
+  const base = { store: 'Testbutik', ingredient: 'log', product: 'Løg', price: 9, validFrom: '2026-12-12', validTo: '2026-12-18' };
+  const { offers, errors } = parseOffers({ offers: [base, { ...base, ingredient: 'enhjørning' }, { ...base, price: '9' }, { ...base, validTo: '2026-12-32' }, { ...base, validFrom: '2026-12-20' }] });
+  expect(offers).toHaveLength(1);
+  expect(errors).toHaveLength(4);
+  expect(errors[0]).toContain('enhjørning');
+  expect(parseOffers(null).errors).toHaveLength(1);
+  for (const [day, n] of [['2026-12-11', 0], ['2026-12-12', 1], ['2026-12-18', 1], ['2026-12-19', 0]] as const) {
+    expect(activeOffers(offers, day).size, day).toBe(n);
+  }
+  expect(formatPrice(9)).toBe('9 kr.');
+  expect(formatPrice(12.5)).toBe('12,50 kr.');
 });
