@@ -4,10 +4,12 @@ import { Icon } from '../components/Icon';
 import { PlateArt } from '../components/PlateArt';
 import { toast } from '../components/Toast';
 import { ingredient } from '../data/ingredients';
-import type { Recipe } from '../data/types';
-import { matchOf, missingFrom, ownedIds } from '../lib/match';
+import type { IngredientId, Recipe } from '../data/types';
+import { matchOf, missingFrom } from '../lib/match';
+import { expiryText } from '../lib/expiry';
 import { back } from '../lib/router';
 import { formatQty, scale } from '../lib/scale';
+import { useKitchen } from '../lib/useKitchen';
 import { addNeeds, useStore } from '../store/store';
 
 /** Afkrydsede trin huskes, så længe appen er åben, ligesom i prototypen. */
@@ -17,7 +19,8 @@ export const RecipeDetail = ({ recipe }: { recipe: Recipe }) => {
   const { fridge } = useStore();
   const [persons, setPersons] = useState(2);
   const [done, setDone] = useState(() => doneSteps.get(recipe.id) ?? new Set<number>());
-  const owned = ownedIds(fridge);
+  const { owned, soon, today } = useKitchen();
+  const expiresOf = (id: IngredientId) => (soon.has(id) ? fridge.find((f) => f.ingredientId === id)?.expires : null);
   const missing = missingFrom(recipe, owned, persons);
 
   const toggleStep = (n: number) => {
@@ -49,13 +52,21 @@ export const RecipeDetail = ({ recipe }: { recipe: Recipe }) => {
             <button disabled={persons >= 4} onClick={() => setPersons(persons + 1)} aria-label="Flere"><Icon name="plus" /></button>
           </div>
         </div>
+        <p className="muted">Salt, peber, olie og vand regner vi med, at du har.</p>
         <ul className="plain ingredients" aria-label="Ingredienser">
-          {recipe.ingredients.map((x) => (
-            <li key={x.id} className={owned.has(x.id) ? undefined : 'missing'}>
-              <span><b>{ingredient(x.id).name}</b>{!owned.has(x.id) && <span className="missing-label">mangler</span>}</span>
-              <span className="qty">{formatQty(scale(x.qty, persons), x.unit)}</span>
-            </li>
-          ))}
+          {recipe.ingredients.map((x) => {
+            const expires = expiresOf(x.id);
+            return (
+              <li key={x.id} className={owned.has(x.id) ? undefined : 'missing'}>
+                <span>
+                  <b>{ingredient(x.id).name}</b>
+                  {!owned.has(x.id) && <span className="missing-label">mangler</span>}
+                  {expires && <span className="missing-label">{expiryText(expires, today)}</span>}
+                </span>
+                <span className="qty">{formatQty(scale(x.qty, persons), x.unit)}</span>
+              </li>
+            );
+          })}
         </ul>
         {missing.length ? (
           <button className="btn accent wide" onClick={() => { addNeeds(missing); toast(`${missing.length} manglende tilføjet til indkøbslisten`); }}>

@@ -1,11 +1,12 @@
-import { FavoriteButton, MatchLabel, RecipeFacts } from '../components/RecipeBits';
+import { FavoriteButton, MatchLabel, RecipeFacts, SoonLabel } from '../components/RecipeBits';
 import { PlateArt } from '../components/PlateArt';
 import { SearchField } from '../components/SearchField';
 import { RECIPES } from '../data/recipes';
 import type { Recipe } from '../data/types';
-import { matchOf, ownedIds, sortRecipes } from '../lib/match';
+import { matchOf } from '../lib/match';
 import { go } from '../lib/router';
 import { searchRecipes } from '../lib/search';
+import { useKitchen } from '../lib/useKitchen';
 import { useStore } from '../store/store';
 
 const FILTERS = {
@@ -25,10 +26,9 @@ const SEARCHABLE = RECIPES.length > 20;
 
 export const Recipes = ({ view, onView }: { view: RecipeView; onView: (v: RecipeView) => void }) => {
   const { filter, query } = view;
-  const { fridge, favorites } = useStore();
-  const owned = ownedIds(fridge);
-  const list = sortRecipes(
-    searchRecipes(RECIPES, query).filter((r) => FILTERS[filter].test(r, favorites)), owned, favorites);
+  const { favorites } = useStore();
+  const { owned, soon, sort } = useKitchen();
+  const list = sort(searchRecipes(RECIPES, query).filter((r) => FILTERS[filter].test(r, favorites)), true);
 
   return (
     <main className="screen">
@@ -50,6 +50,7 @@ export const Recipes = ({ view, onView }: { view: RecipeView; onView: (v: Recipe
                   <b>{r.title}</b>
                   <RecipeFacts recipe={r} />
                   <MatchLabel match={matchOf(r, owned)} />
+                  <SoonLabel recipe={r} soon={soon} />
                 </span>
               </button>
               <FavoriteButton recipe={r} />

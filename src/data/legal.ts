@@ -2,8 +2,9 @@ export const LEGAL = {
   privatliv: {
     title: 'Privatlivspolitik',
     body: [
-      'KøleskabsKokkens gemmer alle dine data (køleskab, favoritter, ugeplan og indkøbsliste) lokalt på din enhed. Vi sender ingen personoplysninger til en server.',
+      'KøleskabsKokkens gemmer alle dine data (køleskab, udløbsdatoer, favoritter, ugeplan og indkøbsliste) lokalt på din enhed. Vi sender ingen personoplysninger til en server.',
       'Hvis du siger ja til anonym statistik, indsamles kun anonyme brugsdata uden mulighed for at identificere dig.',
+      'Påmindelser om udløbsdatoer laves på din egen telefon og sendes ikke gennem en server.',
       'Dataansvarlig: [FIRMANAVN], CVR [CVR-NR], [ADRESSE], [E-MAIL].',
       'Du kan til enhver tid slette alle data under “Slet alle mine data”. Du kan klage til Datatilsynet.',
     ],

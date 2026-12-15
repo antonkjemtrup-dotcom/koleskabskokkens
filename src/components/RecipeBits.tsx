@@ -1,5 +1,7 @@
-import type { Recipe } from '../data/types';
-import { isPossible, type Match } from '../lib/match';
+import { ingredient } from '../data/ingredients';
+import type { IngredientId, Recipe } from '../data/types';
+import { joinNames } from '../lib/expiry';
+import { isPossible, usesSoon, type Match } from '../lib/match';
 import { toggleFavorite, useStore } from '../store/store';
 import { Icon } from './Icon';
 import { toast } from './Toast';
@@ -9,6 +11,12 @@ export const MatchLabel = ({ match, long }: { match: Match; long?: boolean }) =>
     {long ? `Du har ${match.have} ud af ${match.total} ingredienser` : `${match.have} af ${match.total} ingredienser`}
   </span>
 );
+
+/** Markering af opskrifter, der redder en vare fra skraldespanden. */
+export const SoonLabel = ({ recipe, soon }: { recipe: Recipe; soon: ReadonlySet<IngredientId> }) => {
+  const names = usesSoon(recipe, soon).map((id) => ingredient(id).name.toLowerCase());
+  return names.length ? <span className="soon-label">Redder {joinNames(names)}</span> : null;
+};
 
 export const RecipeFacts = ({ recipe }: { recipe: Recipe }) => (
   <span className="facts">

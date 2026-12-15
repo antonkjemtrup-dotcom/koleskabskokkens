@@ -108,6 +108,25 @@ ul, ol { padding: 0; list-style: none; }
 .tag.custom { background: var(--line); color: var(--ink); }
 .tag button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; }
 .tag button .icon { width: 16px; height: 16px; }
+.screen section > h2:has(+ .hint) { margin-bottom: 2px; }
+.hint { margin-bottom: 12px; }
+.chips + .switch-row { margin-top: 12px; border-bottom: 0; }
+.tag-name { min-width: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.tag .tag-name { width: auto; height: auto; border-radius: 8px; }
+.tag-date { font-weight: 500; font-size: .875rem; }
+.soon { padding: 16px 18px 8px; border-radius: var(--radius); background: var(--terra-soft); color: var(--terra-deep); }
+.screen .soon { margin: 0 0 20px; }
+.screen .soon > h2 { margin-bottom: 4px; }
+.soon li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid rgb(181 80 58 / .25); }
+.soon li:first-child { border-top: 0; }
+.soon-what { flex: 1; min-width: 0; min-height: 44px; }
+.soon-what b, .soon-what span { display: block; }
+.soon-what span { font-size: .875rem; }
+.soon-find { flex: none; min-height: 44px; padding: 0 4px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.soon-label { color: var(--terra-text); font-size: .875rem; font-weight: 700; }
+.quick-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.btn[aria-pressed='true'] { background: var(--sage); color: var(--on-sage); }
+.date-row { display: flex; align-items: center; gap: 14px; margin-top: 16px; font-weight: 600; }
 .cta-bar { position: fixed; z-index: 15; inset: auto 0 var(--tabs); padding: 24px var(--gutter) 12px; background: linear-gradient(transparent, var(--bg) 24px); pointer-events: none; }
 .cta { display: flex; width: 100%; max-width: 440px; margin: 0 auto; min-height: 58px; font-size: 1.125rem; pointer-events: auto; }
 

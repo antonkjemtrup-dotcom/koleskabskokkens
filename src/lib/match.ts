@@ -21,11 +21,24 @@ export const missingFrom = (r: Recipe, owned: ReadonlySet<IngredientId>, persons
     .filter((x) => !owned.has(x.id))
     .map((x) => ({ ingredientId: x.id, qty: scale(x.qty, persons), unit: x.unit }));
 
-/** Favoritter først, derefter bedste match. Stabil ved lighed. */
-export const sortRecipes = (
-  list: readonly Recipe[], owned: ReadonlySet<IngredientId>, favorites: readonly string[] = [],
-): Recipe[] => {
-  const rank = new Map(list.map((r) => [r.id, matchOf(r, owned).ratio]));
+interface Ranking {
+  owned: ReadonlySet<IngredientId>;
+  soon?: ReadonlySet<IngredientId>;
+  favorites?: readonly string[];
+}
+
+export const usesSoon = (r: Recipe, soon: ReadonlySet<IngredientId>): IngredientId[] =>
+  r.ingredients.flatMap((x) => (soon.has(x.id) ? [x.id] : []));
+
+/**
+ * Favoritter først, derefter bedste match. En vare, der snart udløber, løfter opskriften
+ * som en fjerdedel af et fuldt match, så mad reddes, uden at umulige retter havner øverst.
+ */
+export const sortRecipes = (list: readonly Recipe[], { owned, soon = new Set(), favorites = [] }: Ranking): Recipe[] => {
+  const rank = new Map(list.map((r) => {
+    const n = usesSoon(r, soon).length;
+    return [r.id, matchOf(r, owned).ratio + (n ? 0.15 + 0.1 * n : 0)];
+  }));
   const fav = new Set(favorites);
   return [...list].sort((a, b) =>
     Number(fav.has(b.id)) - Number(fav.has(a.id)) || rank.get(b.id)! - rank.get(a.id)!);

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { recipeById } from '../data/recipes';
-import type { AppState, Consent, IngredientId, ISODate, ItemKey } from '../data/types';
+import type { AppState, Consent, IngredientId, ISODate, ItemKey, Reminders } from '../data/types';
 import { weekFrom } from '../lib/dates';
 import { missingFrom, ownedIds } from '../lib/match';
 import { putManual, putNeeds, sumNeeds, type Need } from '../lib/merge';
@@ -70,6 +70,10 @@ export const addToFridge = (text: string) => {
 };
 
 export const removeFromFridge = (key: ItemKey) => update({ fridge: state.fridge.filter((f) => f.key !== key) });
+
+export const setExpiry = (key: ItemKey, expires: ISODate | null) =>
+  update({ fridge: state.fridge.map((f) => (f.key === key ? { ...f, expires } : f)) });
+export const setReminders = (reminders: Reminders) => update({ reminders });
 
 /** Returnerer true, hvis opskriften nu er favorit. */
 export const toggleFavorite = (id: string): boolean => {

@@ -7,16 +7,17 @@ import { Sheet } from '../components/Sheet';
 import { RECIPES, recipeById } from '../data/recipes';
 import type { ISODate } from '../data/types';
 import { dayName, shortDate, weekFrom } from '../lib/dates';
-import { matchOf, ownedIds, sortRecipes } from '../lib/match';
+import { matchOf } from '../lib/match';
 import { go } from '../lib/router';
 import { searchRecipes } from '../lib/search';
+import { useKitchen } from '../lib/useKitchen';
 import { useToday } from '../lib/useToday';
 import { clearWeek, planRecipe, shopForWeek, togglePlanDone, unplan, useStore } from '../store/store';
 
 const PickSheet = ({ day, onClose }: { day: ISODate; onClose: () => void }) => {
-  const owned = ownedIds(useStore().fridge);
+  const { owned, sort } = useKitchen();
   const [query, setQuery] = useState('');
-  const list = sortRecipes(searchRecipes(RECIPES, query), owned);
+  const list = sort(searchRecipes(RECIPES, query));
   return (
     <Sheet title="Vælg opskrift" onClose={onClose}>
       <p className="muted">Sorteret efter hvad du har.</p>
